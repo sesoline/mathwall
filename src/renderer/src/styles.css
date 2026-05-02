@@ -1,0 +1,195 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body, #root {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.app {
+  height: 100vh;
+  position: relative;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 48px;
+  padding: 0 16px;
+  background: #fff;
+  border-bottom: 1px solid #ddd;
+  position: relative;
+  z-index: 10;
+}
+
+.topbar-title {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.topbar-btn {
+  padding: 6px 14px;
+  font-size: 13px;
+  background: #f0f0f0;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.topbar-btn:hover {
+  background: #e0e0e0;
+}
+
+/* Modal */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+}
+
+.modal {
+  background: #fff;
+  padding: 24px;
+  border-radius: 12px;
+  min-width: 360px;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.2);
+}
+
+.modal h2 {
+  margin-bottom: 20px;
+  font-size: 18px;
+}
+
+.modal label {
+  display: block;
+  margin-bottom: 14px;
+  font-size: 14px;
+}
+
+.modal input {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+  padding: 8px 10px;
+  font-size: 14px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+}
+
+.modal-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  margin-top: 20px;
+}
+
+.modal-actions button {
+  padding: 8px 18px;
+  font-size: 14px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  cursor: pointer;
+  background: #f0f0f0;
+}
+
+.modal-actions button[type="submit"] {
+  background: #1a73e8;
+  color: #fff;
+  border-color: #1a73e8;
+}
+
+.modal-actions button[type="submit"]:hover {
+  background: #1558b0;
+}
+
+/* Multiplication Modal */
+.multiplication-overlay {
+  position: fixed;
+  z-index: 200;
+}
+
+.multiplication-overlay--small {
+  top: 56px;
+  right: 16px;
+  background: none;
+}
+
+.multiplication-overlay--fullscreen {
+  inset: 0;
+  background: rgba(0, 0, 0, 0.85);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.multiplication-modal {
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.3);
+  text-align: center;
+}
+
+.multiplication-modal--small {
+  padding: 16px 20px;
+  min-width: 200px;
+}
+
+.multiplication-modal--fullscreen {
+  padding: 40px 48px;
+  min-width: 360px;
+}
+
+.multiplication-countdown {
+  font-size: 20px;
+  font-weight: 700;
+  color: #e53935;
+  margin-bottom: 8px;
+}
+
+.multiplication-question {
+  font-size: 28px;
+  font-weight: 700;
+  margin-bottom: 16px;
+}
+
+.multiplication-modal--fullscreen .multiplication-question {
+  font-size: 48px;
+  margin-bottom: 24px;
+}
+
+.multiplication-input {
+  width: 120px;
+  padding: 10px 14px;
+  font-size: 20px;
+  text-align: center;
+  border: 2px solid #ccc;
+  border-radius: 8px;
+  outline: none;
+}
+
+.multiplication-input:focus {
+  border-color: #1a73e8;
+}
+
+/* Hide number input spinners */
+.multiplication-input::-webkit-inner-spin-button,
+.multiplication-input::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.multiplication-wrong {
+  color: #e53935;
+  margin-top: 8px;
+  font-size: 14px;
+  font-weight: 500;
+}
