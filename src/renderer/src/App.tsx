@@ -67,21 +67,14 @@ function App(): JSX.Element {
 
   return (
     <div className="app">
+      <TopBar onSettingsClick={() => setShowConfig(true)} />
       {!showConfig && (
         <webview
           ref={webviewRef}
           src={currentUrl}
-          style={{
-            position: 'absolute',
-            top: 48,
-            left: 0,
-            right: 0,
-            bottom: 0,
-            display: challengeMode === 'fullscreen' ? 'none' : 'block'
-          }}
+          className={`webview${challengeMode === 'fullscreen' ? ' webview--hidden' : ''}`}
         />
       )}
-      <TopBar onSettingsClick={() => setShowConfig(true)} />
       {showConfig && (
         <ConfigModal
           initialUrl={config?.url ?? DEFAULT_URL}
@@ -90,8 +83,7 @@ function App(): JSX.Element {
           onCancel={handleCancel}
         />
       )}
-      {/* FIXME: temporarily disabled to debug white overlay */}
-      {/*currentQuestion && challengeMode && (
+      {currentQuestion && challengeMode && (
         <MultiplicationModal
           factor1={currentQuestion.factor1}
           factor2={currentQuestion.factor2}
@@ -99,7 +91,7 @@ function App(): JSX.Element {
           secondsLeft={secondsLeft}
           onCorrect={handleCorrectAnswer}
         />
-      )*/}
+      )}
     </div>
   )
 }
