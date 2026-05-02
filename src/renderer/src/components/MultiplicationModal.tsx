@@ -44,9 +44,7 @@ function MultiplicationModal({
   return (
     <div className={`multiplication-overlay multiplication-overlay--${mode}`}>
       <div className={`multiplication-modal multiplication-modal--${mode}`}>
-        {mode === 'small' && (
-          <div className="multiplication-countdown">{secondsLeft}s</div>
-        )}
+        <div className="multiplication-countdown">{secondsLeft}</div>
         <div className="multiplication-question">
           {factor1} × {factor2} = ?
         </div>
@@ -57,11 +55,11 @@ function MultiplicationModal({
             className="multiplication-input"
             value={answer}
             onChange={(e) => setAnswer(e.target.value)}
-            placeholder="Respuesta"
+            placeholder="?"
           />
         </form>
         {wrong && (
-          <p className="multiplication-wrong">Incorrecto, intenta de nuevo</p>
+          <p className="multiplication-wrong">¡Incorrecto! Intenta de nuevo</p>
         )}
       </div>
     </div>

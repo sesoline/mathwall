@@ -1,24 +1,64 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import TopBar from './components/TopBar'
 import ConfigModal from './components/ConfigModal'
 import MultiplicationModal from './components/MultiplicationModal'
+import PasswordModal from './components/PasswordModal'
 import { generateQuestion, type Question } from './utils/multiplication'
 
 const DEFAULT_URL = 'https://www.friv.com/?play-juegos'
 const DEFAULT_INTERVAL = 60
+const DEFAULT_MODAL_DURATION = 10
+
+const SESSION_EMOJIS = ['🦁','🐸','🦊','🐶','🦋','🌟','🍕','🎈','🚀','🌈','⚡','🎸','🐙','🦄','🎯','🦀','🍉','🔥','🎺','🐲']
+
+interface AppConfig {
+  url: string
+  intervalSeconds: number
+  modalDuration: number
+  tables: number[]
+}
 
 function App(): JSX.Element {
   const webviewRef = useRef<Electron.WebviewTag>(null)
-  const [config, setConfig] = useState<{ url: string; intervalSeconds: number } | null>(null)
-  const [showConfig, setShowConfig] = useState(true)
+  const [sessionPassword, setSessionPassword] = useState<string | null>(null)
+  const [config, setConfig] = useState<AppConfig | null>(null)
+  const [showConfig, setShowConfig] = useState(false)
+  const [showPasswordModal, setShowPasswordModal] = useState<'create' | 'verify' | null>('create')
   const [currentQuestion, setCurrentQuestion] = useState<Question | null>(null)
   const [challengeMode, setChallengeMode] = useState<'small' | 'fullscreen' | null>(null)
-  const [secondsLeft, setSecondsLeft] = useState(5)
+  const [secondsLeft, setSecondsLeft] = useState(DEFAULT_MODAL_DURATION)
+
+  const sessionEmojis = useMemo(() => {
+    const pick = (): string => SESSION_EMOJIS[Math.floor(Math.random() * SESSION_EMOJIS.length)]
+    return `${pick()} ${pick()} ${pick()}`
+  }, [])
 
   const currentUrl = config?.url ?? DEFAULT_URL
 
-  const handleConfirm = (url: string, intervalSeconds: number): void => {
-    setConfig({ url, intervalSeconds })
+  const handlePasswordCreate = (password?: string): void => {
+    if (password) {
+      setSessionPassword(password)
+      setShowPasswordModal(null)
+      setShowConfig(true)
+    }
+  }
+
+  const handlePasswordVerify = (): void => {
+    setShowPasswordModal(null)
+    setShowConfig(true)
+  }
+
+  const handleSettingsClick = (): void => {
+    setShowPasswordModal('verify')
+  }
+
+  const handleConfirm = (
+    url: string,
+    intervalSeconds: number,
+    modalDuration: number,
+    tables: number[]
+  ): void => {
+    setConfig({ url, intervalSeconds, modalDuration, tables })
     setShowConfig(false)
     if (webviewRef.current) {
       webviewRef.current.src = url
@@ -29,23 +69,24 @@ function App(): JSX.Element {
     setShowConfig(false)
   }
 
-  // Main challenge timer: fires every intervalSeconds when config is active
+  // Main challenge timer
   useEffect(() => {
-    if (!config || showConfig || challengeMode !== null) return
+    if (!config || showConfig || challengeMode !== null || showPasswordModal !== null) return
 
     const timer = setTimeout(() => {
-      setCurrentQuestion(generateQuestion())
+      setCurrentQuestion(generateQuestion(config.tables))
       setChallengeMode('small')
     }, config.intervalSeconds * 1000)
 
     return () => clearTimeout(timer)
-  }, [config, showConfig, challengeMode])
+  }, [config, showConfig, challengeMode, showPasswordModal])
 
-  // 5-second countdown for small mode
+  // Countdown for small mode → fullscreen
   useEffect(() => {
     if (challengeMode !== 'small') return
 
-    let count = 5
+    const duration = config?.modalDuration ?? DEFAULT_MODAL_DURATION
+    let count = duration
     setSecondsLeft(count)
 
     const timer = setInterval(() => {
@@ -58,7 +99,7 @@ function App(): JSX.Element {
     }, 1000)
 
     return () => clearInterval(timer)
-  }, [challengeMode])
+  }, [challengeMode, config?.modalDuration])
 
   const handleCorrectAnswer = (): void => {
     setCurrentQuestion(null)
@@ -67,18 +108,47 @@ function App(): JSX.Element {
 
   return (
     <div className="app">
-      <TopBar onSettingsClick={() => setShowConfig(true)} />
-      {!showConfig && (
+      <TopBar
+        onSettingsClick={handleSettingsClick}
+        sessionEmojis={sessionEmojis}
+      />
+      {!showConfig && sessionPassword && (
         <webview
           ref={webviewRef}
           src={currentUrl}
           className={`webview${challengeMode === 'fullscreen' ? ' webview--hidden' : ''}`}
         />
       )}
-      {showConfig && (
+      {showPasswordModal === 'create' && (
+        <PasswordModal
+          mode="create"
+          onSuccess={handlePasswordCreate}
+        />
+      )}
+      {showPasswordModal === 'verify' && sessionPassword && (
+        <PasswordModal
+          mode="verify"
+          sessionPassword={sessionPassword}
+          onSuccess={handlePasswordVerify}
+        />
+      )}
+      {showConfig && config !== null && (
         <ConfigModal
-          initialUrl={config?.url ?? DEFAULT_URL}
-          initialInterval={config?.intervalSeconds ?? DEFAULT_INTERVAL}
+          initialUrl={config.url}
+          initialInterval={config.intervalSeconds}
+          initialModalDuration={config.modalDuration}
+          initialTables={config.tables}
+          onConfirm={handleConfirm}
+          onCancel={handleCancel}
+        />
+      )}
+      {showConfig && config === null && (
+        <ConfigModal
+          initialUrl={DEFAULT_URL}
+          initialInterval={DEFAULT_INTERVAL}
+          initialModalDuration={DEFAULT_MODAL_DURATION}
+          initialTables={[]}
+          isFirstSetup
           onConfirm={handleConfirm}
           onCancel={handleCancel}
         />
