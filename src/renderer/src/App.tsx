@@ -52,16 +52,23 @@ function App(): JSX.Element {
     setShowPasswordModal('verify')
   }
 
+  const normalizeUrl = (raw: string): string => {
+    const trimmed = raw.trim()
+    if (/^https?:\/\//i.test(trimmed)) return trimmed
+    return `https://${trimmed}`
+  }
+
   const handleConfirm = (
     url: string,
     intervalSeconds: number,
     modalDuration: number,
     tables: number[]
   ): void => {
-    setConfig({ url, intervalSeconds, modalDuration, tables })
+    const normalizedUrl = normalizeUrl(url)
+    setConfig({ url: normalizedUrl, intervalSeconds, modalDuration, tables })
     setShowConfig(false)
     if (webviewRef.current) {
-      webviewRef.current.src = url
+      webviewRef.current.src = normalizedUrl
     }
   }
 
